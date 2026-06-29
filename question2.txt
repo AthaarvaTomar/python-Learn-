@@ -1,0 +1,65 @@
+Print numbers 1 to 10 using a for loop
+Print numbers 10 to 1 (countdown) using a for loop
+Print only odd numbers from 1 to 20
+Print only even numbers from 1 to 20
+Calculate the sum of numbers from 1 to 100
+Print the multiplication table of any number (e.g. 5×1 to 5×10)
+Print all numbers divisible by 3 between 1 and 50
+Use a while loop to keep asking for input until user types 'quit'
+Find the factorial of a number using a loop (e.g. 5! = 120)
+Print the Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8... up to 10 terms
+Count how many even numbers are between 1 and 50
+Print a pattern using nested loops:
+
+*
+**
+***
+****
+*****
+
+Use a loop to find the sum of all digits in a number (e.g. 1234 → 10)
+Use break to stop a loop when you find the number 7 in a range of 1–20
+Use continue to skip multiples of 5 while printing 1–30
+Use a loop to reverse a number (e.g. 1234 → 4321)
+Print all prime numbers between 1 and 50
+
+
+📋 LISTS / ARRAYS (Q18–34)
+
+Create a list of 5 numbers. Print each one using a loop.
+Find the sum of all elements in a list
+Find the largest number in a list without using max()
+Find the smallest number in a list without using min()
+Count how many times the number 3 appears in a list
+Add an element to the end of a list, then remove the first element
+Check if a given number exists in a list
+Reverse a list without using .reverse() or slicing
+Create a new list containing only even numbers from an existing list
+Remove all duplicates from a list (keep original order)
+Merge two lists and sort the result
+Find the second largest number in a list
+Swap the first and last elements of a list
+Create a list of squares of numbers from 1 to 10 using list comprehension
+Find the average of all numbers in a list
+Delete all negative numbers from a list
+Rotate a list by one position to the left (e.g. [1,2,3,4] → [2,3,4,1])
+
+
+🔤 STRINGS (Q35–50)
+
+Take a string input and print it in uppercase and lowercase
+Count the number of characters in a string (without len())
+Reverse a string (e.g. "hello" → "olleh")
+Check if a string is a palindrome (e.g. "madam" → True)
+Count how many vowels are in a string
+Replace all spaces in a string with underscores
+Check if a string starts with 'A' and ends with 'n'
+Print each character of a string on a separate line using a loop
+Count how many times a specific letter appears in a string
+Remove all spaces from a string
+Check if two strings are equal (case-insensitive)
+Join a list of words into a single sentence with spaces
+Split a sentence into a list of words and print each word
+Find the longest word in a sentence
+Check if a string contains only digits
+Reverse each word in a sentence individually (e.g. "hello world" → "olleh dlrow")
