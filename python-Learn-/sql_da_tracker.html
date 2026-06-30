@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SQL for Data Analytics — 120 Questions Tracker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#1a1a1a;padding:24px;max-width:860px;margin:auto}
+  h1{font-size:20px;font-weight:600;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#666;margin-bottom:12px}
+  .progress-bar-wrap{background:#e0e0e0;border-radius:999px;height:8px;margin:10px 0 4px;overflow:hidden}
+  .progress-bar{background:#6a1b9a;height:8px;border-radius:999px;transition:width 0.4s}
+  .prog-label{font-size:12px;color:#888;margin-bottom:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+  .stat{background:#fff;border-radius:8px;padding:12px;text-align:center;border:1px solid #e0e0e0}
+  .stat-num{font-size:22px;font-weight:600;color:#6a1b9a}
+  .stat-label{font-size:11px;color:#888;margin-top:2px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-btn{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #bbb;background:#fff;cursor:pointer;color:#555;transition:all 0.15s}
+  .filter-btn.active{background:#f3e5f5;border-color:#6a1b9a;color:#4a148c;font-weight:600}
+  .search-wrap{position:relative;margin-bottom:16px}
+  .search-wrap input{width:100%;padding:8px 12px 8px 36px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#1a1a1a;font-size:13px;outline:none}
+  .search-wrap input:focus{border-color:#6a1b9a}
+  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;font-size:16px}
+  .phase{margin-bottom:16px;background:#fff;border-radius:10px;border:1px solid #e0e0e0;overflow:hidden}
+  .phase-header{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none;background:#fafafa;border-bottom:1px solid #e8e8e8}
+  .phase-header:hover{background:#f3e5f5}
+  .phase-title{font-size:14px;font-weight:600;flex:1}
+  .phase-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#f3e5f5;color:#4a148c;font-weight:600}
+  .phase-toggle{font-size:16px;color:#999;transition:transform 0.2s;display:inline-block}
+  .phase-toggle.open{transform:rotate(90deg)}
+  .questions{display:none;flex-direction:column;padding:8px}
+  .questions.open{display:flex}
+  .q-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:6px;border:1px solid #eee;background:#fff;margin-bottom:5px;cursor:pointer;transition:border-color 0.15s}
+  .q-item:hover{border-color:#bbb;background:#fafafa}
+  .q-item.done{background:#f1f8e9;border-color:#a5d6a7}
+  .q-item.done .q-text{color:#888;text-decoration:line-through}
+  .q-num{font-size:11px;font-weight:600;color:#aaa;min-width:28px;padding-top:2px}
+  .q-item.done .q-num{color:#66bb6a}
+  .q-text{font-size:13px;line-height:1.5;flex:1}
+  .q-tag{font-size:10px;padding:2px 7px;border-radius:999px;margin-left:auto;white-space:nowrap;align-self:flex-start;margin-top:2px;font-weight:600}
+  .tag-basic{background:#e8eaf6;color:#283593}
+  .tag-inter{background:#e0f7fa;color:#006064}
+  .tag-adv{background:#fff3e0;color:#e65100}
+  .tag-da{background:#e8f5e9;color:#2e7d32}
+  .tag-proj{background:#fce4ec;color:#880e4f}
+  .q-check{font-size:15px;min-width:18px;padding-top:1px}
+  .difficulty-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:11px;color:#666}
+  .dl-item{display:flex;align-items:center;gap:4px}
+  .dl-dot{width:10px;height:10px;border-radius:50%}
+  .dot-basic{background:#3949ab}
+  .dot-inter{background:#00838f}
+  .dot-adv{background:#e65100}
+  .dot-da{background:#2e7d32}
+  .dot-proj{background:#880e4f}
+  @media(max-width:600px){
+    body{padding:12px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<h1>SQL for Data Analytics — 120 Questions</h1>
+<p class="subtitle">From SELECT basics to window functions, CTEs, and real DA problem solving</p>
+<div class="progress-bar-wrap"><div class="progress-bar" id="prog" style="width:0%"></div></div>
+<p class="prog-label" id="prog-label">0 of 120 completed</p>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-done">0</div><div class="stat-label">Done</div></div>
+  <div class="stat"><div class="stat-num" id="s-basic">0</div><div class="stat-label">Basic</div></div>
+  <div class="stat"><div class="stat-num" id="s-inter">0</div><div class="stat-label">Intermediate</div></div>
+  <div class="stat"><div class="stat-num" id="s-adv">0</div><div class="stat-label">Advanced</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('basic',this)">Basic</button>
+  <button class="filter-btn" onclick="setFilter('inter',this)">Intermediate</button>
+  <button class="filter-btn" onclick="setFilter('adv',this)">Advanced</button>
+  <button class="filter-btn" onclick="setFilter('da',this)">DA Focus</button>
+  <button class="filter-btn" onclick="setFilter('proj',this)">Projects</button>
+  <button class="filter-btn" onclick="setFilter('todo',this)">To do</button>
+  <button class="filter-btn" onclick="setFilter('done',this)">Completed</button>
+</div>
+
+<div class="difficulty-legend">
+  <span class="dl-item"><span class="dl-dot dot-basic"></span>Basic</span>
+  <span class="dl-item"><span class="dl-dot dot-inter"></span>Intermediate</span>
+  <span class="dl-item"><span class="dl-dot dot-adv"></span>Advanced</span>
+  <span class="dl-item"><span class="dl-dot dot-da"></span>DA Focus</span>
+  <span class="dl-item"><span class="dl-dot dot-proj"></span>Project</span>
+</div>
+
+<div class="search-wrap">
+  <span class="search-icon">&#128269;</span>
+  <input type="text" placeholder="Search questions…" oninput="applyFilter()" id="search"/>
+</div>
+
+<div id="phases"></div>
+
+<script>
+const PHASES = [
+  {
+    title: "Phase 1 — SQL Basics: SELECT & Filtering (Q1–20)",
+    qs: [
+      {n:1, t:"Write a SELECT query to fetch all columns from an 'employees' table", tag:"basic"},
+      {n:2, t:"Select only 'name' and 'salary' columns from employees", tag:"basic"},
+      {n:3, t:"Use WHERE to fetch employees whose salary > 50000", tag:"basic"},
+      {n:4, t:"Use WHERE with AND: fetch employees in 'HR' department with salary > 40000", tag:"basic"},
+      {n:5, t:"Use WHERE with OR: fetch employees in 'HR' or 'Finance' department", tag:"basic"},
+      {n:6, t:"Use NOT: fetch employees NOT in the 'IT' department", tag:"basic"},
+      {n:7, t:"Use BETWEEN: fetch employees with salary between 30000 and 60000", tag:"basic"},
+      {n:8, t:"Use IN: fetch employees in departments ('HR', 'Finance', 'Marketing')", tag:"basic"},
+      {n:9, t:"Use LIKE: fetch all employees whose name starts with 'A'", tag:"basic"},
+      {n:10, t:"Use LIKE: fetch employees whose email ends with '@gmail.com'", tag:"basic"},
+      {n:11, t:"Use IS NULL: find employees with no assigned manager", tag:"basic"},
+      {n:12, t:"Use IS NOT NULL: find employees who have a phone number on record", tag:"basic"},
+      {n:13, t:"Use DISTINCT: list all unique department names from the employees table", tag:"basic"},
+      {n:14, t:"Use ORDER BY: sort employees by salary descending", tag:"basic"},
+      {n:15, t:"Use ORDER BY two columns: sort by department ASC, then salary DESC", tag:"basic"},
+      {n:16, t:"Use LIMIT (or TOP): fetch the top 10 highest-paid employees", tag:"basic"},
+      {n:17, t:"Use LIMIT with OFFSET: fetch rows 11–20 (pagination)", tag:"basic"},
+      {n:18, t:"Use column aliases: rename 'emp_salary' to 'Monthly Salary' in output", tag:"basic"},
+      {n:19, t:"Use CASE WHEN: add a column 'salary_band' — Low / Mid / High based on salary range", tag:"basic"},
+      {n:20, t:"Project — Answer 5 questions on an employees table using only SELECT, WHERE, ORDER BY, LIMIT", tag:"proj"},
+    ]
+  },
+  {
+    title: "Phase 2 — Aggregations & Grouping (Q21–40)",
+    qs: [
+      {n:21, t:"Use COUNT(*): find total number of employees", tag:"basic"},
+      {n:22, t:"Use COUNT with WHERE: count employees in the 'Sales' department", tag:"basic"},
+      {n:23, t:"Use SUM: find total salary paid across all employees", tag:"basic"},
+      {n:24, t:"Use AVG: find average salary per department using GROUP BY", tag:"basic"},
+      {n:25, t:"Use MIN and MAX: find lowest and highest salary in the company", tag:"basic"},
+      {n:26, t:"GROUP BY department: count employees per department", tag:"basic"},
+      {n:27, t:"GROUP BY with ORDER BY: list departments by average salary descending", tag:"inter"},
+      {n:28, t:"Use HAVING: find departments where average salary > 55000", tag:"inter"},
+      {n:29, t:"Use HAVING vs WHERE — write both versions; explain the difference", tag:"inter"},
+      {n:30, t:"GROUP BY multiple columns: count employees per department per job_title", tag:"inter"},
+      {n:31, t:"Use COUNT(DISTINCT col): count unique job titles per department", tag:"inter"},
+      {n:32, t:"Find the department with the highest total salary bill using GROUP BY + ORDER BY + LIMIT", tag:"inter"},
+      {n:33, t:"Find months where total sales exceeded 100000 using GROUP BY on a date column", tag:"da"},
+      {n:34, t:"Compute the percentage share of each department's headcount vs total employees", tag:"da"},
+      {n:35, t:"Use ROLLUP: generate subtotals per department and a grand total row", tag:"adv"},
+      {n:36, t:"Use CUBE: generate all combinations of department and region subtotals", tag:"adv"},
+      {n:37, t:"Use GROUPING SETS to get totals by department, by region, and overall in one query", tag:"adv"},
+      {n:38, t:"Compute year-over-year revenue growth % using GROUP BY year", tag:"da"},
+      {n:39, t:"Find categories contributing to top 80% of total revenue (Pareto / 80-20 analysis)", tag:"da"},
+      {n:40, t:"Project — Sales summary report: revenue by region, product, month with subtotals", tag:"proj"},
+    ]
+  },
+  {
+    title: "Phase 3 — JOINs (Q41–60)",
+    qs: [
+      {n:41, t:"INNER JOIN: join employees and departments tables on department_id", tag:"basic"},
+      {n:42, t:"LEFT JOIN: list all employees and their department name — include employees with no department", tag:"basic"},
+      {n:43, t:"RIGHT JOIN: list all departments and their employee count — include empty departments", tag:"inter"},
+      {n:44, t:"FULL OUTER JOIN: find employees with no department AND departments with no employees", tag:"inter"},
+      {n:45, t:"CROSS JOIN: generate all combinations of products and colors", tag:"inter"},
+      {n:46, t:"Self JOIN: find pairs of employees who work in the same department", tag:"inter"},
+      {n:47, t:"Self JOIN: find each employee and their manager's name (manager_id → emp_id)", tag:"inter"},
+      {n:48, t:"Join 3 tables: employees + departments + locations — show employee, dept, city", tag:"inter"},
+      {n:49, t:"Use JOIN with WHERE: find employees in 'New York' who earn > 60000", tag:"inter"},
+      {n:50, t:"Use JOIN with GROUP BY: count employees per department using a join", tag:"inter"},
+      {n:51, t:"Find customers who have never placed an order (LEFT JOIN + IS NULL trick)", tag:"inter"},
+      {n:52, t:"Find products that have never been sold (anti-join pattern)", tag:"inter"},
+      {n:53, t:"JOIN with aggregation: for each customer, show total orders and total spend", tag:"da"},
+      {n:54, t:"JOIN orders and products: find top 5 best-selling products by revenue", tag:"da"},
+      {n:55, t:"Multi-table JOIN: customers + orders + order_items + products — show full order details", tag:"adv"},
+      {n:56, t:"JOIN on a date condition: match sales reps to their active contracts on the sale date", tag:"adv"},
+      {n:57, t:"Find duplicate records across two tables using JOIN and GROUP BY", tag:"da"},
+      {n:58, t:"Use UNION vs UNION ALL — show the difference with an example", tag:"inter"},
+      {n:59, t:"Use INTERSECT: find customers who bought in both Jan and Feb", tag:"adv"},
+      {n:60, t:"Project — Customer order analysis: total spend, order count, last order date per customer", tag:"proj"},
+    ]
+  },
+  {
+    title: "Phase 4 — Subqueries & CTEs (Q61–80)",
+    qs: [
+      {n:61, t:"Subquery in WHERE: find employees who earn more than the company average", tag:"inter"},
+      {n:62, t:"Subquery in WHERE: find the employee(s) with the highest salary", tag:"inter"},
+      {n:63, t:"Subquery in FROM (derived table): rank departments by headcount in an outer query", tag:"inter"},
+      {n:64, t:"Correlated subquery: for each employee, find if they earn above their dept average", tag:"adv"},
+      {n:65, t:"Use EXISTS: find customers who have placed at least one order", tag:"inter"},
+      {n:66, t:"Use NOT EXISTS: find customers who have placed NO orders", tag:"inter"},
+      {n:67, t:"Use IN with subquery: find products that appear in orders from 'VIP' customers", tag:"inter"},
+      {n:68, t:"Use ANY / ALL: find employees who earn more than ALL employees in the 'Intern' grade", tag:"adv"},
+      {n:69, t:"Write a CTE (WITH clause): compute avg salary per dept, then filter depts above company avg", tag:"inter"},
+      {n:70, t:"Write a multi-CTE query: CTE1 = monthly sales, CTE2 = monthly targets, final = attainment %", tag:"adv"},
+      {n:71, t:"Recursive CTE: generate a sequence of numbers 1 to 100", tag:"adv"},
+      {n:72, t:"Recursive CTE: walk an employee hierarchy (CEO → VP → Manager → Employee)", tag:"adv"},
+      {n:73, t:"CTE + Window function: rank employees within each department by salary", tag:"adv"},
+      {n:74, t:"Rewrite a nested subquery as a CTE — compare readability", tag:"inter"},
+      {n:75, t:"Subquery to find the Nth highest salary (e.g., 3rd highest) without window functions", tag:"inter"},
+      {n:76, t:"Find products whose price is higher than the average price in their own category", tag:"da"},
+      {n:77, t:"CTE: compute 30-day rolling revenue using a date-range self-join in the CTE", tag:"da"},
+      {n:78, t:"Identify customers whose spend increased month-over-month for 3 consecutive months", tag:"da"},
+      {n:79, t:"Use a CTE to de-duplicate rows keeping only the latest record per customer", tag:"da"},
+      {n:80, t:"Project — Cohort retention: using CTEs, find what % of Jan customers returned in Feb and Mar", tag:"proj"},
+    ]
+  },
+  {
+    title: "Phase 5 — Window Functions (Q81–100)",
+    qs: [
+      {n:81, t:"ROW_NUMBER(): assign a unique row number to each employee ordered by salary desc", tag:"inter"},
+      {n:82, t:"RANK(): rank employees by salary; ties get same rank with gaps after", tag:"inter"},
+      {n:83, t:"DENSE_RANK(): rank employees by salary; ties get same rank, no gaps", tag:"inter"},
+      {n:84, t:"Difference between ROW_NUMBER, RANK, DENSE_RANK — show all three on same query", tag:"inter"},
+      {n:85, t:"PARTITION BY: rank employees by salary within each department separately", tag:"inter"},
+      {n:86, t:"Use ROW_NUMBER + PARTITION BY to keep only the latest order per customer", tag:"da"},
+      {n:87, t:"NTILE(4): split employees into salary quartiles (Q1–Q4)", tag:"inter"},
+      {n:88, t:"PERCENT_RANK(): compute percentile rank of each employee's salary", tag:"adv"},
+      {n:89, t:"SUM() OVER(): compute running total of sales ordered by date", tag:"da"},
+      {n:90, t:"AVG() OVER(PARTITION BY): show each employee's salary vs their department average", tag:"da"},
+      {n:91, t:"SUM() OVER() with ROWS BETWEEN: 7-day rolling sum of daily sales", tag:"da"},
+      {n:92, t:"LAG(): for each month, show this month's sales and last month's sales side by side", tag:"da"},
+      {n:93, t:"LEAD(): show each day's sales and the next day's sales — compute day-over-day change", tag:"da"},
+      {n:94, t:"LAG + LEAD together: compare yesterday, today, and tomorrow's sales in one row", tag:"adv"},
+      {n:95, t:"FIRST_VALUE() / LAST_VALUE(): show each employee's salary and the highest in their dept", tag:"adv"},
+      {n:96, t:"NTH_VALUE(): find the 3rd highest salary within each department", tag:"adv"},
+      {n:97, t:"Window frame: ROWS vs RANGE — demonstrate the difference with a date-ordered query", tag:"adv"},
+      {n:98, t:"Detect gaps in a sequence of IDs using ROW_NUMBER and arithmetic", tag:"adv"},
+      {n:99, t:"Sessionization: group user events into sessions where gap > 30 min using LAG + CASE", tag:"adv"},
+      {n:100, t:"Project — Sales dashboard query: rank products by revenue, show running total, MoM change, dept avg — all in one query using window functions", tag:"proj"},
+    ]
+  },
+  {
+    title: "Phase 6 — DA-Focused SQL Problems (Q101–115)",
+    qs: [
+      {n:101, t:"Funnel analysis: count users at each stage (visited → signed_up → purchased)", tag:"da"},
+      {n:102, t:"Cohort analysis: group users by signup month and track their monthly retention", tag:"da"},
+      {n:103, t:"RFM segmentation: compute Recency, Frequency, Monetary value per customer", tag:"da"},
+      {n:104, t:"Find the median salary without using a built-in MEDIAN function", tag:"adv"},
+      {n:105, t:"Compute a moving average of revenue over the last 3 months per product", tag:"da"},
+      {n:106, t:"Detect churn: find customers who bought in Q1 but not in Q2", tag:"da"},
+      {n:107, t:"A/B test analysis: compute conversion rate for control vs experiment groups", tag:"da"},
+      {n:108, t:"Find the mode (most frequent value) of a column without built-in MODE()", tag:"adv"},
+      {n:109, t:"Pivot rows to columns: show monthly sales as columns Jan, Feb, Mar... using CASE WHEN", tag:"da"},
+      {n:110, t:"Unpivot columns to rows: convert Jan_sales, Feb_sales columns into rows using UNION ALL", tag:"adv"},
+      {n:111, t:"Find the first and last purchase date per customer; compute average customer lifetime in days", tag:"da"},
+      {n:112, t:"Market basket: find pairs of products frequently bought together", tag:"adv"},
+      {n:113, t:"Date spine: generate one row per calendar day for a full year using a recursive CTE", tag:"adv"},
+      {n:114, t:"Fill forward: propagate last known non-null value in a time series using window functions", tag:"adv"},
+      {n:115, t:"Top-N per group: find the top 3 selling products in each category", tag:"da"},
+    ]
+  },
+  {
+    title: "Phase 7 — Performance, Best Practices & Projects (Q116–120)",
+    qs: [
+      {n:116, t:"Explain what an index does; create an index on a high-cardinality column and compare query speed", tag:"adv"},
+      {n:117, t:"Use EXPLAIN / EXPLAIN ANALYZE to read a query execution plan; identify a full table scan", tag:"adv"},
+      {n:118, t:"Rewrite a slow correlated subquery as a JOIN or window function for better performance", tag:"adv"},
+      {n:119, t:"Write a stored procedure that generates a monthly sales summary report with input parameters", tag:"adv"},
+      {n:120, t:"Project — End-to-end DA SQL project: load a raw dataset, clean it, build a summary table, answer 5 business questions with queries, and document your approach", tag:"proj"},
+    ]
+  }
+];
+
+const TAG_CLASS={basic:"tag-basic",inter:"tag-inter",adv:"tag-adv",da:"tag-da",proj:"tag-proj"};
+const TAG_LABEL={basic:"Basic",inter:"Intermediate",adv:"Advanced",da:"DA Focus",proj:"Project"};
+let done={};
+let filterMode="all";
+const KEY="sql_da_done_v1";
+
+function load(){try{done=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){done={};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+function toggle(id){
+  done[id]=!done[id];
+  if(!done[id])delete done[id];
+  save();render();
+}
+function setFilter(mode,btn){
+  filterMode=mode;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  applyFilter();
+}
+function applyFilter(){
+  const q=(document.getElementById("search").value||"").toLowerCase();
+  document.querySelectorAll(".q-item").forEach(el=>{
+    const tag=el.dataset.tag;
+    const text=el.dataset.text;
+    const isDone=!!done[el.dataset.id];
+    const tagOk=filterMode==="all"
+      ||(filterMode==="basic"&&tag==="basic")
+      ||(filterMode==="inter"&&tag==="inter")
+      ||(filterMode==="adv"&&tag==="adv")
+      ||(filterMode==="da"&&tag==="da")
+      ||(filterMode==="proj"&&tag==="proj")
+      ||(filterMode==="done"&&isDone)
+      ||(filterMode==="todo"&&!isDone);
+    const textOk=!q||text.includes(q);
+    el.style.display=(tagOk&&textOk)?"flex":"none";
+  });
+  document.querySelectorAll(".phase").forEach(ph=>{
+    const visible=[...ph.querySelectorAll(".q-item")].some(el=>el.style.display!=="none");
+    ph.style.display=visible?"block":"none";
+  });
+}
+function updateStats(){
+  const allIds=PHASES.flatMap(p=>p.qs.map(q=>q.n));
+  const total=allIds.length;
+  const doneCount=allIds.filter(id=>done[id]).length;
+  const basicDone=PHASES.flatMap(p=>p.qs.filter(q=>q.tag==="basic").map(q=>q.n)).filter(id=>done[id]).length;
+  const interDone=PHASES.flatMap(p=>p.qs.filter(q=>q.tag==="inter").map(q=>q.n)).filter(id=>done[id]).length;
+  const advDone=PHASES.flatMap(p=>p.qs.filter(q=>q.tag==="adv"||q.tag==="da"||q.tag==="proj").map(q=>q.n)).filter(id=>done[id]).length;
+  document.getElementById("s-done").textContent=doneCount;
+  document.getElementById("s-basic").textContent=basicDone;
+  document.getElementById("s-inter").textContent=interDone;
+  document.getElementById("s-adv").textContent=advDone;
+  const pct=Math.round(doneCount/total*100);
+  document.getElementById("prog").style.width=pct+"%";
+  document.getElementById("prog-label").textContent=doneCount+" of "+total+" completed — "+pct+"%";
+}
+function render(){
+  updateStats();
+  const container=document.getElementById("phases");
+  container.innerHTML="";
+  PHASES.forEach((phase,pi)=>{
+    const div=document.createElement("div");
+    div.className="phase";
+    const doneInPhase=phase.qs.filter(q=>done[q.n]).length;
+    div.innerHTML=`
+      <div class="phase-header" onclick="togglePhase(${pi})">
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-badge">${doneInPhase}/${phase.qs.length}</span>
+        <span class="phase-toggle" id="pt${pi}">&#9654;</span>
+      </div>
+      <div class="questions" id="pq${pi}">
+        ${phase.qs.map(q=>{
+          const isDone=!!done[q.n];
+          return `<div class="q-item${isDone?" done":""}" data-id="${q.n}" data-tag="${q.tag}" data-text="${q.t.toLowerCase()}" onclick="toggle(${q.n})">
+            <span class="q-check">${isDone?"✅":"○"}</span>
+            <span class="q-num">#${q.n}</span>
+            <span class="q-text">${q.t}</span>
+            <span class="q-tag ${TAG_CLASS[q.tag]}">${TAG_LABEL[q.tag]}</span>
+          </div>`;
+        }).join("")}
+      </div>`;
+    container.appendChild(div);
+  });
+  applyFilter();
+}
+function togglePhase(pi){
+  const q=document.getElementById("pq"+pi);
+  const t=document.getElementById("pt"+pi);
+  const open=q.classList.toggle("open");
+  t.classList.toggle("open",open);
+}
+load();render();
+document.getElementById("pq0").classList.add("open");
+document.getElementById("pt0").classList.add("open");
+</script>
+</body>
+</html>
