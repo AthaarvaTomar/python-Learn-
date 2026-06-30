@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Python + Data Analysis — 120 Questions Tracker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#1a1a1a;padding:24px;max-width:860px;margin:auto}
+  h1{font-size:20px;font-weight:600;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#666;margin-bottom:12px}
+  .progress-bar-wrap{background:#e0e0e0;border-radius:999px;height:8px;margin:10px 0 4px;overflow:hidden}
+  .progress-bar{background:#1976d2;height:8px;border-radius:999px;transition:width 0.4s}
+  .prog-label{font-size:12px;color:#888;margin-bottom:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+  .stat{background:#fff;border-radius:8px;padding:12px;text-align:center;border:1px solid #e0e0e0}
+  .stat-num{font-size:22px;font-weight:600;color:#1976d2}
+  .stat-label{font-size:11px;color:#888;margin-top:2px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-btn{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #bbb;background:#fff;cursor:pointer;color:#555;transition:all 0.15s}
+  .filter-btn.active{background:#e3f2fd;border-color:#1976d2;color:#1565c0;font-weight:600}
+  .search-wrap{position:relative;margin-bottom:16px}
+  .search-wrap input{width:100%;padding:8px 12px 8px 36px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#1a1a1a;font-size:13px;outline:none}
+  .search-wrap input:focus{border-color:#1976d2}
+  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;font-size:16px}
+  .phase{margin-bottom:16px;background:#fff;border-radius:10px;border:1px solid #e0e0e0;overflow:hidden}
+  .phase-header{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;user-select:none;background:#fafafa;border-bottom:1px solid #e8e8e8}
+  .phase-header:hover{background:#f0f0f0}
+  .phase-title{font-size:14px;font-weight:600;flex:1}
+  .phase-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#e3f2fd;color:#1565c0;font-weight:600}
+  .phase-toggle{font-size:16px;color:#999;transition:transform 0.2s;display:inline-block}
+  .phase-toggle.open{transform:rotate(90deg)}
+  .questions{display:none;flex-direction:column;padding:8px}
+  .questions.open{display:flex}
+  .q-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:6px;border:1px solid #eee;background:#fff;margin-bottom:5px;cursor:pointer;transition:border-color 0.15s}
+  .q-item:hover{border-color:#bbb;background:#fafafa}
+  .q-item.done{background:#f1f8e9;border-color:#a5d6a7}
+  .q-item.done .q-text{color:#888;text-decoration:line-through}
+  .q-num{font-size:11px;font-weight:600;color:#aaa;min-width:28px;padding-top:2px}
+  .q-item.done .q-num{color:#66bb6a}
+  .q-text{font-size:13px;line-height:1.5;flex:1}
+  .q-tag{font-size:10px;padding:2px 7px;border-radius:999px;margin-left:auto;white-space:nowrap;align-self:flex-start;margin-top:2px;font-weight:600}
+  .tag-py{background:#e3f2fd;color:#1565c0}
+  .tag-da{background:#e8f5e9;color:#2e7d32}
+  .tag-proj{background:#fce4ec;color:#880e4f}
+  .q-check{font-size:15px;min-width:18px;padding-top:1px}
+  @media(max-width:600px){
+    body{padding:12px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<h1>Python + Data Analysis — 120 Questions</h1>
+<p class="subtitle">Track your progress from basics to job-ready Data Analyst skills</p>
+<div class="progress-bar-wrap"><div class="progress-bar" id="prog" style="width:0%"></div></div>
+<p class="prog-label" id="prog-label">0 of 120 completed</p>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-done">0</div><div class="stat-label">Done</div></div>
+  <div class="stat"><div class="stat-num" id="s-py">0</div><div class="stat-label">Python</div></div>
+  <div class="stat"><div class="stat-num" id="s-da">0</div><div class="stat-label">Data Analysis</div></div>
+  <div class="stat"><div class="stat-num" id="s-proj">0</div><div class="stat-label">Projects</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('py',this)">Python</button>
+  <button class="filter-btn" onclick="setFilter('da',this)">Data Analysis</button>
+  <button class="filter-btn" onclick="setFilter('proj',this)">Projects</button>
+  <button class="filter-btn" onclick="setFilter('todo',this)">To do</button>
+  <button class="filter-btn" onclick="setFilter('done',this)">Completed</button>
+</div>
+
+<div class="search-wrap">
+  <span class="search-icon">&#128269;</span>
+  <input type="text" placeholder="Search questions…" oninput="applyFilter()" id="search"/>
+</div>
+
+<div id="phases"></div>
+
+<script>
+const PHASES = [
+  {
+    title:"Phase 1 — Python Basics (Q1–25)",tag:"py",
+    qs:[
+      {n:1,t:"Print 'Hello, World!' and your name on separate lines"},
+      {n:2,t:"Accept two integers from user and print: 'The sum of 45 & 12 = 57'"},
+      {n:3,t:"Accept name and age and print: 'Hello Roy, you are 21 years old.'"},
+      {n:4,t:"Accept two floats and print sum, difference, product, and quotient"},
+      {n:5,t:"Accept two numbers and swap them — then swap without a third variable"},
+      {n:6,t:"Accept length and width of a rectangle; print area and perimeter"},
+      {n:7,t:"Calculate compound interest: A = P(1 + r/n)^(nt); use math module"},
+      {n:8,t:"Accept three triangle sides and compute area using Heron's formula"},
+      {n:9,t:"Find surface area and volume of a sphere"},
+      {n:10,t:"Find circumference and area of a circle"},
+      {n:11,t:"Accept two numbers and print the greatest"},
+      {n:12,t:"Accept an integer and check even or odd"},
+      {n:13,t:"Accept an age; check if valid voter, else print years until eligible"},
+      {n:14,t:"Accept a year and check if it is a leap year"},
+      {n:15,t:"Accept a day number 1–7 and print the day name"},
+      {n:16,t:"Accept three numbers and print the greatest"},
+      {n:17,t:"Accept a character and check vowel or consonant"},
+      {n:18,t:"Accept n; print 'Hello World' n times using a loop"},
+      {n:19,t:"Print multiplication table for a number up to 10 terms"},
+      {n:20,t:"Print sum of all even and odd numbers in a range separately"},
+      {n:21,t:"Check if a number is prime"},
+      {n:22,t:"Print factorial of a number"},
+      {n:23,t:"Compute a raised to power b without using ** or pow()"},
+      {n:24,t:"Reverse the digits of a number; check if it is a palindrome"},
+      {n:25,t:"Project — Number Guessing Game with too-high / too-low hints"},
+    ]
+  },
+  {
+    title:"Phase 2 — Python Intermediate (Q26–50)",tag:"py",
+    qs:[
+      {n:26,t:"Accept n integers into a list; print sum, mean, min, max"},
+      {n:27,t:"Find the greatest element and print its index"},
+      {n:28,t:"Find the second greatest element in a list"},
+      {n:29,t:"Check if a list is sorted in increasing order"},
+      {n:30,t:"Copy a list in reverse order into a new list"},
+      {n:31,t:"Linear search — print index if found, else -1"},
+      {n:32,t:"Binary search on a sorted list"},
+      {n:33,t:"Implement bubble sort"},
+      {n:34,t:"Move all negative elements left, positives right (with extra space)"},
+      {n:35,t:"Count subarrays whose sum equals a target — Ex: {1,2,3,7,5}, T=12 → 2"},
+      {n:36,t:"Accept a string; print each character on a new line"},
+      {n:37,t:"Print a string in reverse order"},
+      {n:38,t:"Check if a string is a palindrome"},
+      {n:39,t:"Count vowels and consonants in a string"},
+      {n:40,t:"Toggle each alphabet: 'AcgDfD' → 'aCGdFd'"},
+      {n:41,t:"Count strings in a list that start with a given prefix"},
+      {n:42,t:"Capitalize first letter of each word in a sentence"},
+      {n:43,t:"Capitalize first AND last letter of each word in a sentence"},
+      {n:44,t:"Print frequency of each character in a string using a dict"},
+      {n:45,t:"Check if two strings are anagrams"},
+      {n:46,t:"Sort words in a sentence alphabetically"},
+      {n:47,t:"Print unique elements in a list using a set"},
+      {n:48,t:"Find frequency of each integer in a list"},
+      {n:49,t:"Project — Simple CLI Calculator (add/sub/mul/div loop)"},
+      {n:50,t:"Project — Basic Student Record System (name, marks, grade)"},
+    ]
+  },
+  {
+    title:"Phase 3 — Python OOP & Functions (Q51–60)",tag:"py",
+    qs:[
+      {n:51,t:"Write a function to check strong number (sum of digit factorials = number)"},
+      {n:52,t:"Write a function to check automorphic number (5²=25, 6²=36)"},
+      {n:53,t:"Write a recursive function for factorial"},
+      {n:54,t:"Write a recursive function for Fibonacci series up to n terms"},
+      {n:55,t:"Convert decimal to binary without bin(); convert binary string to decimal"},
+      {n:56,t:"Design a Student class: name, marks, method to compute grade"},
+      {n:57,t:"Design a BankAccount class: deposit, withdraw, check balance with validation"},
+      {n:58,t:"Design a Rectangle class: area, perimeter, compare two rectangles"},
+      {n:59,t:"Design a simple inventory system using a list of dicts"},
+      {n:60,t:"Project — Restaurant Menu v2 with OOP: Menu, Order, Bill classes"},
+    ]
+  },
+  {
+    title:"Phase 4 — Data Analysis with NumPy & Pandas (Q61–85)",tag:"da",
+    qs:[
+      {n:61,t:"Create a NumPy array; compute mean, median, std, variance"},
+      {n:62,t:"Generate a 4×4 matrix; transpose it; compute row sums and column sums"},
+      {n:63,t:"Use NumPy to find min, max, and their indices in a 2D array"},
+      {n:64,t:"Normalize a NumPy array to 0–1 range"},
+      {n:65,t:"Load a CSV file into a Pandas DataFrame (use any public dataset)"},
+      {n:66,t:"Inspect a DataFrame: shape, dtypes, head(), tail(), info(), describe()"},
+      {n:67,t:"Count missing values per column; fill or drop them"},
+      {n:68,t:"Select specific columns; filter rows where a column value > threshold"},
+      {n:69,t:"Add a new computed column to a DataFrame (e.g., salary * tax_rate)"},
+      {n:70,t:"Sort a DataFrame by one column ascending and another descending"},
+      {n:71,t:"Group by a category column and compute count, mean, sum per group"},
+      {n:72,t:"Merge two DataFrames on a common key (inner, left, right joins)"},
+      {n:73,t:"Pivot table: rows=category, columns=month, values=sales — use pivot_table()"},
+      {n:74,t:"Find top 5 and bottom 5 rows by a numeric column"},
+      {n:75,t:"Replace specific values in a column using map() or replace()"},
+      {n:76,t:"Apply a lambda to transform a column (e.g., convert Celsius to Fahrenheit)"},
+      {n:77,t:"Use str accessor: extract initials, detect substrings, change case"},
+      {n:78,t:"Parse a date column; extract year, month, day; filter by date range"},
+      {n:79,t:"Compute a 7-day rolling average on a time series"},
+      {n:80,t:"Detect outliers using IQR method; mark them in a new column"},
+      {n:81,t:"Remove duplicate rows; explain why duplicates matter in DA"},
+      {n:82,t:"One-hot encode a categorical column using pd.get_dummies()"},
+      {n:83,t:"Compute correlation matrix; identify the two most correlated features"},
+      {n:84,t:"Load the Titanic dataset; answer: survival rate by gender and class"},
+      {n:85,t:"Project — Full EDA on any CSV: cleaning, groupby, 3 insights in comments"},
+    ]
+  },
+  {
+    title:"Phase 5 — Data Visualization (Q86–100)",tag:"da",
+    qs:[
+      {n:86,t:"Plot a line chart for monthly sales data using matplotlib"},
+      {n:87,t:"Plot a bar chart comparing category totals; add value labels on bars"},
+      {n:88,t:"Plot a histogram of a numeric column; adjust bin size"},
+      {n:89,t:"Create a scatter plot; color points by category; add a legend"},
+      {n:90,t:"Plot a pie chart of market share; add percentage labels"},
+      {n:91,t:"Create a box plot to compare distributions across 3 groups"},
+      {n:92,t:"Plot a heatmap of the correlation matrix using seaborn"},
+      {n:93,t:"Create a pair plot (seaborn pairplot) on the Iris dataset"},
+      {n:94,t:"Create subplots: 2 rows × 2 cols with 4 different chart types"},
+      {n:95,t:"Add titles, axis labels, gridlines, and custom colors to any chart"},
+      {n:96,t:"Plot a time series (stock or temp data) with a rolling average overlay"},
+      {n:97,t:"Create a stacked bar chart showing composition across categories"},
+      {n:98,t:"Visualize missing data patterns using a heatmap (missingno or manual)"},
+      {n:99,t:"Save a chart as a .png file with 300 dpi for a report"},
+      {n:100,t:"Project — 5-chart visual report on a dataset of your choice"},
+    ]
+  },
+  {
+    title:"Phase 6 — SQL & Data Querying (Q101–110)",tag:"da",
+    qs:[
+      {n:101,t:"Create a SQLite DB in Python; create a table; insert 10 rows"},
+      {n:102,t:"Query with SELECT, WHERE, ORDER BY, LIMIT using sqlite3"},
+      {n:103,t:"Use GROUP BY + aggregate functions: COUNT, SUM, AVG, MAX, MIN"},
+      {n:104,t:"Write an INNER JOIN query across two related tables"},
+      {n:105,t:"Write a LEFT JOIN; explain difference from INNER JOIN with an example"},
+      {n:106,t:"Use HAVING to filter grouped results (e.g., departments with avg salary > 50000)"},
+      {n:107,t:"Use subqueries: find employees who earn more than the company average"},
+      {n:108,t:"Load SQL query result directly into a Pandas DataFrame using pd.read_sql()"},
+      {n:109,t:"Update and delete rows in SQL using Python; verify with SELECT"},
+      {n:110,t:"Project — Answer 5 business questions on a sales DB using SQL queries"},
+    ]
+  },
+  {
+    title:"Phase 7 — Statistics for DA (Q111–120)",tag:"da",
+    qs:[
+      {n:111,t:"Compute mean, median, mode for a dataset — when to use each?"},
+      {n:112,t:"Compute variance and standard deviation manually, then verify with NumPy"},
+      {n:113,t:"Plot a normal distribution curve; mark mean ± 1σ, 2σ, 3σ"},
+      {n:114,t:"Compute and interpret a Pearson correlation coefficient"},
+      {n:115,t:"Perform a simple linear regression using sklearn; plot the regression line"},
+      {n:116,t:"Split data into train/test; compute RMSE and R² for regression"},
+      {n:117,t:"Explain and demonstrate Type I vs Type II errors with a coin-flip simulation"},
+      {n:118,t:"Run a one-sample t-test using scipy.stats; interpret p-value"},
+      {n:119,t:"Compute a confidence interval for a sample mean (95%)"},
+      {n:120,t:"Project — End-to-end mini analysis: load data → clean → visualize → regress → present 3 findings"},
+    ]
+  }
+];
+
+const TAG_CLASS={py:"tag-py",da:"tag-da",proj:"tag-proj"};
+const TAG_LABEL={py:"Python",da:"Data Analysis",proj:"Project"};
+let done={};
+let filterMode="all";
+const KEY="pyda_done_v1";
+
+function load(){try{done=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){done={};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+function toggle(id){
+  done[id]=!done[id];
+  if(!done[id])delete done[id];
+  save();render();
+}
+function setFilter(mode,btn){
+  filterMode=mode;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  applyFilter();
+}
+function applyFilter(){
+  const q=(document.getElementById("search").value||"").toLowerCase();
+  document.querySelectorAll(".q-item").forEach(el=>{
+    const tag=el.dataset.tag;
+    const text=el.dataset.text;
+    const isDone=!!done[el.dataset.id];
+    const tagOk=filterMode==="all"
+      ||(filterMode==="py"&&tag==="py")
+      ||(filterMode==="da"&&tag==="da")
+      ||(filterMode==="proj"&&tag==="proj")
+      ||(filterMode==="done"&&isDone)
+      ||(filterMode==="todo"&&!isDone);
+    const textOk=!q||text.includes(q);
+    el.style.display=(tagOk&&textOk)?"flex":"none";
+  });
+  document.querySelectorAll(".phase").forEach(ph=>{
+    const visible=[...ph.querySelectorAll(".q-item")].some(el=>el.style.display!=="none");
+    ph.style.display=visible?"block":"none";
+  });
+}
+function updateStats(){
+  const allIds=PHASES.flatMap(p=>p.qs.map(q=>q.n));
+  const total=allIds.length;
+  const doneCount=allIds.filter(id=>done[id]).length;
+  const pyDone=PHASES.filter(p=>p.tag==="py").flatMap(p=>p.qs.map(q=>q.n)).filter(id=>done[id]).length;
+  const daDone=PHASES.filter(p=>p.tag==="da").flatMap(p=>p.qs.map(q=>q.n)).filter(id=>done[id]).length;
+  const projDone=PHASES.flatMap(p=>p.qs.filter(q=>q.t.toLowerCase().startsWith("project")).map(q=>q.n)).filter(id=>done[id]).length;
+  document.getElementById("s-done").textContent=doneCount;
+  document.getElementById("s-py").textContent=pyDone;
+  document.getElementById("s-da").textContent=daDone;
+  document.getElementById("s-proj").textContent=projDone;
+  const pct=Math.round(doneCount/total*100);
+  document.getElementById("prog").style.width=pct+"%";
+  document.getElementById("prog-label").textContent=doneCount+" of "+total+" completed — "+pct+"%";
+}
+function render(){
+  updateStats();
+  const container=document.getElementById("phases");
+  container.innerHTML="";
+  PHASES.forEach((phase,pi)=>{
+    const div=document.createElement("div");
+    div.className="phase";
+    const doneInPhase=phase.qs.filter(q=>done[q.n]).length;
+    const isProj=q=>q.t.toLowerCase().startsWith("project");
+    div.innerHTML=`
+      <div class="phase-header" onclick="togglePhase(${pi})">
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-badge">${doneInPhase}/${phase.qs.length}</span>
+        <span class="phase-toggle" id="pt${pi}">&#9654;</span>
+      </div>
+      <div class="questions" id="pq${pi}">
+        ${phase.qs.map(q=>{
+          const isDone=!!done[q.n];
+          const tag=isProj(q)?"proj":phase.tag;
+          return `<div class="q-item${isDone?" done":""}" data-id="${q.n}" data-tag="${tag}" data-text="${q.t.toLowerCase()}" onclick="toggle(${q.n})">
+            <span class="q-check">${isDone?"✅":"○"}</span>
+            <span class="q-num">#${q.n}</span>
+            <span class="q-text">${q.t}</span>
+            <span class="q-tag ${TAG_CLASS[tag]}">${TAG_LABEL[tag]}</span>
+          </div>`;
+        }).join("")}
+      </div>`;
+    container.appendChild(div);
+  });
+  applyFilter();
+}
+function togglePhase(pi){
+  const q=document.getElementById("pq"+pi);
+  const t=document.getElementById("pt"+pi);
+  const open=q.classList.toggle("open");
+  t.classList.toggle("open",open);
+}
+load();render();
+document.getElementById("pq0").classList.add("open");
+document.getElementById("pt0").classList.add("open");
+</script>
+</body>
+</html>
